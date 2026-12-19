@@ -1,5 +1,5 @@
 ---
-title: RoboNav Hybrid Clean
+title: RoboNav Project
 emoji: 🤖
 colorFrom: blue
 colorTo: green
@@ -9,7 +9,11 @@ app_file: dist/index.html
 fullWidth: true
 ---
 
-# RoboNav Hybrid Clean
+# RoboNav Project
+
+**Live website:** https://huggingface.co/spaces/RoboNav/RoboNav-Website
+
+**GitHub:** https://github.com/ai-lab-project/RoboNav
 
 An AI Lab project comparing Greedy Best-First Search (GBFS) and A* in a grid-based autonomous robot navigation environment.
 
@@ -31,7 +35,7 @@ The theme uses dark navy surfaces and cyan routes. The grid legend labels free c
 |---|---|
 | public/python/robonav.py | Canonical Python engine used by the application |
 | original/original_group_project.py | The supplied original Python code, preserved unchanged |
-| notebooks/RoboNav_Hybrid_Clean.ipynb | Standalone notebook with the exact same engine and Matplotlib/Pandas visualizations |
+| notebooks/RoboNav_Project.ipynb | Standalone notebook with the exact same engine and Matplotlib/Pandas visualizations |
 | src/App.jsx | React navigation, controls, simulation and comparison pages |
 | src/GridView.jsx | Grid rendering, state and semantic colors |
 | src/RobotScene.jsx | Procedural Three.js hero robot and 3D arena |
@@ -62,7 +66,7 @@ The generated `dist/` directory contains the complete static website, including 
 
 ## Deploy to Hugging Face (Static Space)
 
-1. Create a new Hugging Face Space with the **Static** SDK. Choose a name such as RoboNav-Hybrid-Clean.
+1. Use the existing Hugging Face Static Space, RoboNav/RoboNav-Website.
 2. Upload or push the source files in this repository, including package.json, package-lock.json and README.md, to the root of that Space.
 3. Hugging Face reads the README configuration, runs the npm build, and serves dist/index.html.
 4. Visit the Space's App tab and test the simulator.
@@ -80,7 +84,7 @@ Example first push (replace USERNAME and REPOSITORY with your own values):
 ```sh
 git init
 git add .
-git commit -m "Initial RoboNav Hybrid project"
+git commit -m "Initial RoboNav Project"
 git branch -M main
 git remote add origin https://github.com/USERNAME/REPOSITORY.git
 git push -u origin main
@@ -89,7 +93,7 @@ git push -u origin main
 The included .github/workflows/sync-to-hub.yml can mirror the source automatically.
 
 - First create the target Static Space on Hugging Face.
-- Under your GitHub repository Settings > Secrets and variables > Actions, add repository variable `HF_SPACE_ID`, e.g. USERNAME/RoboNav-Hybrid-Clean.
+- Under your GitHub repository Settings > Secrets and variables > Actions, add repository variable `HF_SPACE_ID`, e.g. RoboNav/RoboNav-Website.
 - Add repository secret `HF_TOKEN` containing a fine-grained Hugging Face access token with write permission to the target Space. Never commit the actual token to the repository.
 - Run the workflow from Actions or push a new commit to main.
 
@@ -99,7 +103,7 @@ The workflow does nothing until the target Space variable is configured. Syncing
 
 ```sh
 python -m pip install -r requirements.txt
-jupyter notebook notebooks/RoboNav_Hybrid_Clean.ipynb
+jupyter notebook notebooks/RoboNav_Project.ipynb
 ```
 
 All search functions are embedded in the notebook, so it can also be taken separately from the repository. Matplotlib is used for notebook charts and the animation; Three.js performs website visualization instead. The original uploaded project stays in the original/ directory for comparison.
