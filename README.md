@@ -1,14 +1,3 @@
----
-title: RoboNav Project
-emoji: 🤖
-colorFrom: blue
-colorTo: green
-sdk: static
-app_build_command: "npm ci --no-audit --no-fund && npm run build"
-app_file: dist/index.html
-fullWidth: true
----
-
 # RoboNav Project
 
 **Live website:** https://huggingface.co/spaces/RoboNav/RoboNav-Website
@@ -64,40 +53,38 @@ npm run preview
 
 The generated `dist/` directory contains the complete static website, including the Python runtime and source. Serve it through HTTP; do not double-click index.html using file://, since browsers restrict workers and WebAssembly in that situation.
 
-## Deploy to Hugging Face (Static Space)
+## Automatic deployment from GitHub
 
-1. Use the existing Hugging Face Static Space, RoboNav/RoboNav-Website.
-2. Upload or push the source files in this repository, including package.json, package-lock.json and README.md, to the root of that Space.
-3. Hugging Face reads the README configuration, runs the npm build, and serves dist/index.html.
-4. Visit the Space's App tab and test the simulator.
+The existing GitHub repository **ai-lab-project/RoboNav** is the source of truth.
+The same Hugging Face Space **RoboNav/RoboNav-Website** hosts the compiled
+website. No additional GitHub repository, Space or GitHub Pages site is necessary.
 
-Alternatively, use the separately packaged **prebuilt Static Space** files if provided. That version contains the dist directory's contents and uses app_file: index.html. No npm build is needed for that upload. Pick one of these two deployment approaches, not both.
+### One-time setup
 
-The Static SDK is sufficient because all algorithm computation happens in the user's browser. A native Python server is not running on the Space.
+1. Create a fine-grained Hugging Face access token that has write access to
+   the existing Space. Keep it private.
+2. In the GitHub repository, open Settings > Secrets and variables > Actions.
+   Create a new repository secret named `HF_TOKEN` and paste the token.
+3. Commit this complete source tree to the repository's `main` branch,
+   including the hidden `.github/workflows/sync-to-hub.yml` file.
+4. In GitHub, open Actions > Deploy RoboNav Project to Hugging Face. The
+   workflow runs automatically on pushes to main; you can also select
+   Run workflow and choose main for an initial deployment.
 
-## GitHub and automatic sync
+GitHub Actions checks the Python tests, installs the locked Node dependencies
+and builds the React website with its bundled Pyodide Python runtime. The
+deployment script copies the Static Space README to the build, validates the
+generated files, and publishes `dist/` to the existing Hugging Face Space.
+The Hugging Face URL stays unchanged.
 
-Keep this source project in your own GitHub repository. GitHub Pages is not necessary.
+After the first successful deployment, simply edit the source and commit/push
+to main. You do not need to upload a ZIP to Hugging Face again. Do not commit
+`node_modules/`, `dist/`, generated Pyodide files or any access token.
 
-Example first push (replace USERNAME and REPOSITORY with your own values):
-
-```sh
-git init
-git add .
-git commit -m "Initial RoboNav Project"
-git branch -M main
-git remote add origin https://github.com/USERNAME/REPOSITORY.git
-git push -u origin main
-```
-
-The included .github/workflows/sync-to-hub.yml can mirror the source automatically.
-
-- First create the target Static Space on Hugging Face.
-- Under your GitHub repository Settings > Secrets and variables > Actions, add repository variable `HF_SPACE_ID`, e.g. RoboNav/RoboNav-Website.
-- Add repository secret `HF_TOKEN` containing a fine-grained Hugging Face access token with write permission to the target Space. Never commit the actual token to the repository.
-- Run the workflow from Actions or push a new commit to main.
-
-The workflow does nothing until the target Space variable is configured. Syncing mirrors the source files to the Space; local generated assets are ignored and rebuilt.
+If a deployment fails, the previously deployed website remains available
+unless the failure occurs after the upload. Open the Actions run to inspect
+the test, build or authentication error. The Space serves `index.html` from
+the deployed build without running a Python backend or a second npm build.
 
 ## Jupyter Notebook
 

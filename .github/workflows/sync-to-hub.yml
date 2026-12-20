@@ -1,0 +1,55 @@
+name: Deploy RoboNav Project to Hugging Face
+
+# Each commit pushed to main automatically builds and publishes the website.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# The runner only needs to read the GitHub repository.
+permissions:
+  contents: read
+
+# Prevent simultaneous deployments from overwriting each other.
+concurrency:
+  group: robonav-huggingface-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out GitHub source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Verify Python search algorithms
+        run: python -m unittest discover -s tests -v
+
+      - name: Install frontend dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build React website and bundle Python runtime
+        run: npm run build
+
+      - name: Install Hugging Face upload client
+        run: python -m pip install "huggingface_hub>=0.32,<2"
+
+      # The Hugging Face token is stored in GitHub Actions secrets,
+      # never in the source code or a public file.
+      - name: Publish to existing Hugging Face Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE_ID: RoboNav/RoboNav-Website
+        run: python scripts/deploy_to_hf.py
